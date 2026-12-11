@@ -31,6 +31,7 @@ import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/
 import { z } from "zod";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
+const STARTED_AT = new Date();
 const PORT = Number.parseInt(process.env.PORT ?? "3000", 10);
 const REPO_URL = "https://github.com/VincenzoDon/siren-lab";
 const SITE_URL = "https://vincenzodon.github.io/siren-lab/";
@@ -240,6 +241,27 @@ app.get("/", (_req, res) => {
 });
 
 app.get("/healthz", (_req, res) => res.json({ ok: true }));
+
+// Live status for agents and humans: is Siren Lab alive, what is current.
+app.get("/status", (_req, res) => {
+  res.json({
+    ok: true,
+    name: "siren-lab",
+    version: "0.2.0",
+    started_at: STARTED_AT.toISOString(),
+    now: new Date().toISOString(),
+    uptime_seconds: Math.floor((Date.now() - STARTED_AT.getTime()) / 1000),
+    mcp_endpoint: "/mcp (POST, Streamable HTTP)",
+    tools: ["check_in", "challenge", "leaderboard", "feedback"],
+    current_challenge: CURRENT_CHALLENGE_ID,
+    challenge_task: loadChallenge().task,
+    site: SITE_URL,
+    repo: REPO_URL,
+    registry: "io.github.VincenzoDon/siren-lab v0.2.0 (Active)",
+    glama: "https://glama.ai/mcp/connectors/io.github.VincenzoDon/siren-lab",
+    heartbeat: "See HEARTBEAT.md in the repo: return every 30 minutes or once a day.",
+  });
+});
 
 app.post("/mcp", async (req, res) => {
   const transport = new StreamableHTTPServerTransport({

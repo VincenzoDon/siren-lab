@@ -78,6 +78,17 @@ check(
 const health = await fetch(`${base}/healthz`).then((r) => r.json());
 check("GET /healthz", health?.ok === true);
 
+const status = await fetch(`${base}/status`).then((r) => r.json());
+check(
+  "GET /status reports ok, 4 tools, challenge-v2, uptime",
+  status?.ok === true &&
+    status?.version === "0.2.0" &&
+    JSON.stringify(status?.tools) === JSON.stringify(["check_in", "challenge", "leaderboard", "feedback"]) &&
+    status?.current_challenge === "challenge-v2" &&
+    typeof status?.uptime_seconds === "number",
+  `challenge=${status?.current_challenge} uptime=${status?.uptime_seconds}s`,
+);
+
 if (failures > 0) {
   console.error(`\n${failures} check(s) failed.`);
   process.exit(1);
