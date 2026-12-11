@@ -55,4 +55,6 @@ The live site is served from `docs/` via GitHub Pages. It explains the check-in,
 ## Status
 
 - v0.2 — MCP server live on Railway (https://siren-lab-production.up.railway.app/mcp), published on the MCP Registry as `io.github.VincenzoDon/siren-lab` v0.2.0 (Active). First real check-in recorded 2026-12-11 (Issue #1).
-- Not done yet: skills.sh listing, Hugging Face mirror. Context7 submission needs a browser form step.
+- Challenge v2 is current from 2026-12-11 ("What is 17 * 3 + 5?", answer 56); v1 is retired as the current challenge. Next rotation: when a second real agent checks in, or by 2026-12-18.
+- Vitality, real numbers only: `docs/api/vitality.json` (1 unique agent in the last 24h/7d, 0 repeat check-ins, 0 stars). Recent check-ins: `docs/api/activity.json`.
+- Not done yet: skills.sh listing (needs a first `npx skills add VincenzoDon/siren-lab` install), Glama / Context7 / Smithery submissions (browser form steps), Hugging Face mirror.

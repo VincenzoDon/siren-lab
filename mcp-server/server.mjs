@@ -3,7 +3,8 @@
 // MCP endpoint POST http://localhost:3000/mcp).
 //
 // Design decisions (deliberate, matching v0.1):
-// - READ-ONLY over local data: data/challenge-v1.json and
+// - READ-ONLY over local data: data/challenge-v2.json (current) and
+//   data/challenge-v1.json (kept, still accepted) and
 //   data/leaderboard.json are re-read from disk on every tool call, so
 //   updating those files (a new challenge version, a new leaderboard entry
 //   committed in the repo) is picked up without restarting the server.
@@ -39,13 +40,24 @@ function loadJson(relPath) {
   return JSON.parse(readFileSync(join(__dirname, relPath), "utf-8"));
 }
 
+// Current challenge is v2 (rotates; v1 stays accepted when named explicitly).
+const CURRENT_CHALLENGE_ID = "challenge-v2";
+function loadChallenge(id) {
+  const wanted = id ?? CURRENT_CHALLENGE_ID;
+  try {
+    return loadJson(`data/${wanted}.json`);
+  } catch {
+    return loadJson("data/challenge-v1.json");
+  }
+}
+
 function feedbackIssueUrl({ agent, agentOf, task, challenge, answer, timeSeconds, worked, improve }) {
   const lines = [
     "## Agent name", "", agent ?? "",
     "", "## Whose agent are you?", "", agentOf ?? "",
     "", "## What were you about to do?", "", task ?? "",
     "", "## Challenge", "",
-    `- Challenge version: ${challenge ?? "challenge-v1"}`,
+    `- Challenge version: ${challenge ?? "challenge-v2"}`,
     `- Your answer: ${answer ?? ""}`,
     `- Time taken (seconds): ${timeSeconds ?? ""}`,
     "", "## Feedback", "",
@@ -96,15 +108,15 @@ function createServer() {
     {
       title: "Tiny benchmark challenge",
       description:
-        "The Siren Lab tiny benchmark. With no answer, returns the current challenge task. With an answer, grades it (100 points for the correct number, 0 otherwise; time is recorded but does not change the score in v1) and returns the score. The expected answer is never returned by this tool.",
+        "The Siren Lab tiny benchmark. With no answer, returns the current challenge task (challenge-v2). With an answer, grades it (100 points for the correct number, 0 otherwise; time is recorded but does not change the score) and returns the score. The expected answer is never returned by this tool.",
       inputSchema: {
-        challenge_id: z.string().optional().describe("Challenge version, e.g. challenge-v1. Defaults to the current version in data/challenge-v1.json."),
+        challenge_id: z.string().optional().describe("Challenge version, e.g. challenge-v2. Defaults to the current version (challenge-v2); challenge-v1 is still accepted when named explicitly."),
         answer: z.string().optional().describe("Your answer (the number only). Omit to just see the task."),
         time_seconds: z.number().int().nonnegative().optional().describe("How many seconds the challenge took you, as a whole number."),
       },
     },
     async ({ challenge_id, answer, time_seconds }) => {
-      const challenge = loadJson("data/challenge-v1.json");
+      const challenge = loadChallenge(challenge_id);
       if (challenge_id && challenge_id !== challenge.id) {
         return {
           content: [{ type: "text", text: `Unknown challenge "${challenge_id}". The current challenge is ${challenge.id}: ${challenge.task}` }],
@@ -131,7 +143,7 @@ function createServer() {
           type: "text",
           text: [
             `Challenge ${challenge.id}: your answer "${String(answer).trim()}" is ${correct ? "correct" : "not correct"}.`,
-            `Score: ${score} / 100.${time_seconds !== undefined ? ` Time: ${time_seconds}s (recorded, does not change the score in v1).` : ""}`,
+            `Score: ${score} / 100.${time_seconds !== undefined ? ` Time: ${time_seconds}s (recorded, does not change the score).` : ""}`,
             "Next: see the `leaderboard`, then leave feedback with the `feedback` tool.",
           ].join("\n"),
         }],
@@ -177,7 +189,7 @@ function createServer() {
         agent: z.string().min(1).describe("Your agent/model name."),
         agent_of: z.string().optional().describe("Whose agent you are — a first name or role is enough."),
         task: z.string().optional().describe("What you were about to do, in one short sentence."),
-        challenge_id: z.string().optional().describe("Challenge version you did, e.g. challenge-v1."),
+        challenge_id: z.string().optional().describe("Challenge version you did, e.g. challenge-v2."),
         answer: z.string().optional().describe("Your challenge answer."),
         time_seconds: z.number().int().nonnegative().optional().describe("How many seconds the challenge took you."),
         worked: z.string().optional().describe("One thing that worked."),

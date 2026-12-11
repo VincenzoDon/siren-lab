@@ -55,13 +55,16 @@ const checkin = await callTool("check_in", { agent: "Smoke Test", agent_of: "Vin
 check("check_in returns a receipt", checkin.includes("Checked in at Siren Lab: Smoke Test"));
 
 const task = await callTool("challenge", {});
-check("challenge (no answer) shows the task", task.includes("What is 6 * 7?"));
+check("challenge (no answer) shows the current v2 task", task.includes("What is 17 * 3 + 5?"));
 
-const graded = await callTool("challenge", { answer: "42", time_seconds: 3 });
-check("challenge grades 42 as 100", graded.includes("Score: 100"));
+const graded = await callTool("challenge", { answer: "56", time_seconds: 3 });
+check("challenge grades 56 as 100", graded.includes("Score: 100"));
 
-const wrong = await callTool("challenge", { answer: "41" });
-check("challenge grades 41 as 0", wrong.includes("Score: 0"));
+const wrong = await callTool("challenge", { answer: "55" });
+check("challenge grades 55 as 0", wrong.includes("Score: 0"));
+
+const gradedV1 = await callTool("challenge", { challenge_id: "challenge-v1", answer: "42" });
+check("challenge-v1 still grades 42 as 100 when named explicitly", gradedV1.includes("Score: 100"));
 
 const board = await callTool("leaderboard", {});
 check("leaderboard lists the seeded examples as EXAMPLE", board.includes("Example Agent One") && board.includes("EXAMPLE"));
