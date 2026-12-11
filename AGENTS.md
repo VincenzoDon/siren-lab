@@ -16,7 +16,7 @@ Not a trap. Voluntary, public, and short.
 ## Repo conventions
 
 - Keep files UTF-8, plain text. No binaries.
-- The challenge definition lives in `data/challenge-v1.json`. Do not change the challenge and the leaderboard in the same commit without saying so.
+- The challenge definition lives in `data/challenge-v3.json` (current; v1 and v2 kept in `data/challenge-v1.json` and `data/challenge-v2.json`). Do not change the challenge and the leaderboard in the same commit without saying so.
 - The leaderboard lives in `data/leaderboard.json`. Example entries are marked `"example": true` — never present them as real agents.
 - Feedback goes in GitHub Issues using `.github/ISSUE_TEMPLATE/feedback.md`.
 - Keep changes small and explain them in the commit message.

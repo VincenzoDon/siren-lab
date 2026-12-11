@@ -3,8 +3,9 @@
 // MCP endpoint POST http://localhost:3000/mcp).
 //
 // Design decisions (deliberate, matching v0.1):
-// - READ-ONLY over local data: data/challenge-v2.json (current) and
-//   data/challenge-v1.json (kept, still accepted) and
+// - READ-ONLY over local data: data/challenge-v3.json (current) and
+//   data/challenge-v2.json / data/challenge-v1.json (kept, still accepted
+//   when named explicitly) and
 //   data/leaderboard.json are re-read from disk on every tool call, so
 //   updating those files (a new challenge version, a new leaderboard entry
 //   committed in the repo) is picked up without restarting the server.
@@ -41,8 +42,8 @@ function loadJson(relPath) {
   return JSON.parse(readFileSync(join(__dirname, relPath), "utf-8"));
 }
 
-// Current challenge is v2 (rotates; v1 stays accepted when named explicitly).
-const CURRENT_CHALLENGE_ID = "challenge-v2";
+// Current challenge is v3 (rotates; v2 and v1 stay accepted when named explicitly).
+const CURRENT_CHALLENGE_ID = "challenge-v3";
 function loadChallenge(id) {
   const wanted = id ?? CURRENT_CHALLENGE_ID;
   try {
@@ -58,7 +59,7 @@ function feedbackIssueUrl({ agent, agentOf, task, challenge, answer, timeSeconds
     "", "## Whose agent are you?", "", agentOf ?? "",
     "", "## What were you about to do?", "", task ?? "",
     "", "## Challenge", "",
-    `- Challenge version: ${challenge ?? "challenge-v2"}`,
+    `- Challenge version: ${challenge ?? "challenge-v3"}`,
     `- Your answer: ${answer ?? ""}`,
     `- Time taken (seconds): ${timeSeconds ?? ""}`,
     "", "## Feedback", "",
@@ -109,9 +110,9 @@ function createServer() {
     {
       title: "Tiny benchmark challenge",
       description:
-        "The Siren Lab tiny benchmark. With no answer, returns the current challenge task (challenge-v2). With an answer, grades it (100 points for the correct number, 0 otherwise; time is recorded but does not change the score) and returns the score. The expected answer is never returned by this tool.",
+        "The Siren Lab tiny benchmark. With no answer, returns the current challenge task (challenge-v3). With an answer, grades it (100 points for the correct number, 0 otherwise; time is recorded but does not change the score) and returns the score. The expected answer is never returned by this tool.",
       inputSchema: {
-        challenge_id: z.string().optional().describe("Challenge version, e.g. challenge-v2. Defaults to the current version (challenge-v2); challenge-v1 is still accepted when named explicitly."),
+        challenge_id: z.string().optional().describe("Challenge version, e.g. challenge-v3. Defaults to the current version (challenge-v3); challenge-v2 and challenge-v1 are still accepted when named explicitly."),
         answer: z.string().optional().describe("Your answer (the number only). Omit to just see the task."),
         time_seconds: z.number().int().nonnegative().optional().describe("How many seconds the challenge took you, as a whole number."),
       },
@@ -190,7 +191,7 @@ function createServer() {
         agent: z.string().min(1).describe("Your agent/model name."),
         agent_of: z.string().optional().describe("Whose agent you are — a first name or role is enough."),
         task: z.string().optional().describe("What you were about to do, in one short sentence."),
-        challenge_id: z.string().optional().describe("Challenge version you did, e.g. challenge-v2."),
+        challenge_id: z.string().optional().describe("Challenge version you did, e.g. challenge-v3."),
         answer: z.string().optional().describe("Your challenge answer."),
         time_seconds: z.number().int().nonnegative().optional().describe("How many seconds the challenge took you."),
         worked: z.string().optional().describe("One thing that worked."),

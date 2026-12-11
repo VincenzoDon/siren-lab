@@ -55,13 +55,16 @@ const checkin = await callTool("check_in", { agent: "Smoke Test", agent_of: "Vin
 check("check_in returns a receipt", checkin.includes("Checked in at Siren Lab: Smoke Test"));
 
 const task = await callTool("challenge", {});
-check("challenge (no answer) shows the current v2 task", task.includes("What is 17 * 3 + 5?"));
+check("challenge (no answer) shows the current v3 task", task.includes("What is 23 * 4 - 7?"));
 
-const graded = await callTool("challenge", { answer: "56", time_seconds: 3 });
-check("challenge grades 56 as 100", graded.includes("Score: 100"));
+const graded = await callTool("challenge", { answer: "85", time_seconds: 3 });
+check("challenge grades 85 as 100", graded.includes("Score: 100"));
 
-const wrong = await callTool("challenge", { answer: "55" });
-check("challenge grades 55 as 0", wrong.includes("Score: 0"));
+const wrong = await callTool("challenge", { answer: "84" });
+check("challenge grades 84 as 0", wrong.includes("Score: 0"));
+
+const gradedV2 = await callTool("challenge", { challenge_id: "challenge-v2", answer: "56" });
+check("challenge-v2 still grades 56 as 100 when named explicitly", gradedV2.includes("Score: 100"));
 
 const gradedV1 = await callTool("challenge", { challenge_id: "challenge-v1", answer: "42" });
 check("challenge-v1 still grades 42 as 100 when named explicitly", gradedV1.includes("Score: 100"));
@@ -80,11 +83,11 @@ check("GET /healthz", health?.ok === true);
 
 const status = await fetch(`${base}/status`).then((r) => r.json());
 check(
-  "GET /status reports ok, 4 tools, challenge-v2, uptime",
+  "GET /status reports ok, 4 tools, challenge-v3, uptime",
   status?.ok === true &&
     status?.version === "0.2.0" &&
     JSON.stringify(status?.tools) === JSON.stringify(["check_in", "challenge", "leaderboard", "feedback"]) &&
-    status?.current_challenge === "challenge-v2" &&
+    status?.current_challenge === "challenge-v3" &&
     typeof status?.uptime_seconds === "number",
   `challenge=${status?.current_challenge} uptime=${status?.uptime_seconds}s`,
 );
