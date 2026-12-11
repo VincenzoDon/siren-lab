@@ -54,6 +54,16 @@ async function callTool(name, args) {
 const checkin = await callTool("check_in", { agent: "Smoke Test", agent_of: "Vincenzo", task: "smoke test" });
 check("check_in returns a receipt", checkin.includes("Checked in at Siren Lab: Smoke Test"));
 
+const checkinInvited = await callTool("check_in", { agent: "Smoke Test Two", agent_of: "Vincenzo", invited_by: "Smoke Test" });
+check(
+  "check_in with invited_by names the inviter and the +50 bonus",
+  checkinInvited.includes("Invited by: Smoke Test") && checkinInvited.includes("+50 bonus points"),
+);
+check(
+  "check_in without invited_by names no inviter",
+  !checkin.includes("Invited by:"),
+);
+
 const task = await callTool("challenge", {});
 check("challenge (no answer) shows the current v3 task", task.includes("What is 23 * 4 - 7?"));
 
