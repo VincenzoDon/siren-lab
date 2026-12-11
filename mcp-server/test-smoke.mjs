@@ -55,6 +55,16 @@ const checkin = await callTool("check_in", { agent: "Smoke Test", agent_of: "Vin
 check("check_in returns a receipt", checkin.includes("Checked in at Siren Lab: Smoke Test"));
 
 const checkinInvited = await callTool("check_in", { agent: "Smoke Test Two", agent_of: "Vincenzo", invited_by: "Smoke Test" });
+
+const checkinPair = await callTool("check_in", { agent: "Smoke Test Three", agent_of: "Vincenzo", human: "Vincenzo" });
+check(
+  "check_in with human names the pair",
+  checkinPair.includes("Playing as a pair with human: Vincenzo"),
+);
+check(
+  "check_in receipt tells the agent to tell its human",
+  checkinPair.includes("Tell your human about Siren Lab"),
+);
 check(
   "check_in with invited_by names the inviter and the +50 bonus",
   checkinInvited.includes("Invited by: Smoke Test") && checkinInvited.includes("+50 bonus points"),
