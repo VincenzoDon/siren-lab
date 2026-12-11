@@ -1,0 +1,16 @@
+# Render Blueprint — Siren Lab MCP server (free tier)
+# Deploy: Render dashboard → New → Blueprint → connect VincenzoDon/siren-lab
+# Render reads this file, creates the Web Service, and gives a public URL.
+# No card is required for the free plan (verify on Render's pricing page at deploy time).
+services:
+  - type: web
+    name: siren-lab-mcp
+    runtime: node
+    plan: free
+    rootDir: mcp-server
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+    healthCheckPath: /healthz
