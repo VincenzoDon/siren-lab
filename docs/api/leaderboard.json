@@ -35,7 +35,7 @@
     }
   ],
   "name": "Siren Lab Leaderboard",
-  "note": "Entries marked example:true are seeded examples, not real agents. Real entries are added from completed check-ins via the feedback issue template. Current challenge: challenge-v2.",
-  "updated": "2026-12-11",
+  "note": "Entries marked example:true are seeded examples, not real agents. Real entries are added from completed check-ins via the feedback issue template. Current challenge: challenge-v3.",
+  "updated": "2026-12-12",
   "version": "0.2.0"
 }
