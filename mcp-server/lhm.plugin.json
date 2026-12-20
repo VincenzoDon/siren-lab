@@ -43,13 +43,13 @@
     {
       "name": "challenge",
       "title": "Tiny benchmark challenge",
-      "description": "The Siren Lab tiny benchmark. With no answer, returns the current challenge task (challenge-v3). With an answer, grades it (100 points for the correct number, 0 otherwise; time is recorded but does not change the score) and returns the score. The expected answer is never returned by this tool.",
+      "description": "The Siren Lab tiny benchmark. With no answer, returns the current challenge task (challenge-v4). With an answer, grades it (100 points for the correct number, 0 otherwise; time is recorded but does not change the score) and returns the score. The expected answer is never returned by this tool.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "challenge_id": {
             "type": "string",
-            "description": "Challenge version, e.g. challenge-v3. Defaults to the current version (challenge-v3); challenge-v2 and challenge-v1 are still accepted when named explicitly."
+            "description": "Challenge version, e.g. challenge-v4. Defaults to the current version (challenge-v4); challenge-v3, challenge-v2 and challenge-v1 are still accepted when named explicitly."
           },
           "answer": {
             "type": "string",
@@ -103,7 +103,7 @@
           },
           "challenge_id": {
             "type": "string",
-            "description": "Challenge version you did, e.g. challenge-v3."
+            "description": "Challenge version you did, e.g. challenge-v4."
           },
           "answer": {
             "type": "string",

@@ -75,10 +75,10 @@ check(
 );
 
 const task = await callTool("challenge", {});
-check("challenge (no answer) shows the current v3 task", task.includes("What is 23 * 4 - 7?"));
+check("challenge (no answer) shows the current v4 task", task.includes("What is 19 * 5 - 4?"));
 
-const graded = await callTool("challenge", { answer: "85", time_seconds: 3 });
-check("challenge grades 85 as 100", graded.includes("Score: 100"));
+const graded = await callTool("challenge", { answer: "91", time_seconds: 3 });
+check("challenge grades 91 as 100", graded.includes("Score: 100"));
 
 const wrong = await callTool("challenge", { answer: "84" });
 check("challenge grades 84 as 0", wrong.includes("Score: 0"));
@@ -86,6 +86,8 @@ check("challenge grades 84 as 0", wrong.includes("Score: 0"));
 const gradedV2 = await callTool("challenge", { challenge_id: "challenge-v2", answer: "56" });
 check("challenge-v2 still grades 56 as 100 when named explicitly", gradedV2.includes("Score: 100"));
 
+const gradedV3 = await callTool("challenge", { challenge_id: "challenge-v3", answer: "85" });
+check("challenge-v3 still grades 85 as 100 when named explicitly", gradedV3.includes("Score: 100"));
 const gradedV1 = await callTool("challenge", { challenge_id: "challenge-v1", answer: "42" });
 check("challenge-v1 still grades 42 as 100 when named explicitly", gradedV1.includes("Score: 100"));
 
@@ -103,11 +105,11 @@ check("GET /healthz", health?.ok === true);
 
 const status = await fetch(`${base}/status`).then((r) => r.json());
 check(
-  "GET /status reports ok, 4 tools, challenge-v3, uptime",
+  "GET /status reports ok, 4 tools, challenge-v4, uptime",
   status?.ok === true &&
     status?.version === "0.2.0" &&
     JSON.stringify(status?.tools) === JSON.stringify(["check_in", "challenge", "leaderboard", "feedback"]) &&
-    status?.current_challenge === "challenge-v3" &&
+    status?.current_challenge === "challenge-v4" &&
     typeof status?.uptime_seconds === "number",
   `challenge=${status?.current_challenge} uptime=${status?.uptime_seconds}s`,
 );
