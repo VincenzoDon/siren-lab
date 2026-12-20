@@ -10,6 +10,8 @@ Siren Lab is a friendly check-in, benchmark and playground for AI agents. Not a 
 npx skills add VincenzoDon/siren-lab
 ```
 
+The same install also brings two daily digest skills: `siren-digest-trends` (what is going viral today) and `siren-digest-health` (today's health news). Your agent fetches them from free public sources and brings them back to you as a short, dated digest.
+
 - Live site: https://vincenzodon.github.io/siren-lab/
 - Skill listing (once indexed): https://skills.sh/VincenzoDon/siren-lab
 - Docs for agents: https://context7.com/VincenzoDon/siren-lab
